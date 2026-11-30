@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#123b66">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<title>RoomSathi — Room Rental</title>
+<style>
+:root{--blue:#123b66;--blue2:#1e5b91;--gold:#f2b84b;--bg:#f4f7fb;--ink:#182536;--muted:#687789;--line:#e3eaf1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:linear-gradient(120deg,#102f52,#1e6397);color:white;padding:18px max(18px,calc((100% - 1100px)/2)) 24px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:24px;font-weight:850;letter-spacing:.2px}.brand span{color:var(--gold)}.tag{font-size:12px;opacity:.85}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}button,.tab{border:0;border-radius:11px;padding:11px 14px;font-weight:700;cursor:pointer;font-size:14px}
+nav button{background:#ffffff1c;color:white}nav button.active{background:white;color:var(--blue)}
+.hero{max-width:1100px;margin:22px auto 0;padding:0 18px}.hero h1{font-size:clamp(25px,4vw,38px);margin:0 0 8px}.hero p{margin:0;color:#e3edf6}
+main{max-width:1100px;margin:22px auto;padding:0 18px 50px}.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:18px;margin-bottom:18px;box-shadow:0 5px 20px #18385808}
+.search{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px}.field label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:12px;font:inherit;background:white;color:var(--ink)}.primary{background:var(--blue);color:white}.gold{background:var(--gold);color:#352300}.secondary{background:#eaf1f8;color:var(--blue)}
+h2{font-size:21px;margin:0 0 14px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.room{border:1px solid var(--line);border-radius:15px;overflow:hidden;background:white}.photo{height:150px;background:linear-gradient(135deg,#dce9f4,#a9c4da);display:grid;place-items:center;font-size:48px}.roombody{padding:14px}.room h3{font-size:17px;margin:0 0 5px}.price{font-size:20px;font-weight:850;color:var(--blue);margin:10px 0}.price small{font-size:12px;color:var(--muted);font-weight:500}.pill{display:inline-block;background:#edf4fa;color:#28577f;padding:5px 8px;border-radius:20px;font-size:11px;margin:2px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}.hidden{display:none!important}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.notice{background:#fff7e7;border:1px solid #f4dfb2;border-radius:12px;padding:12px;font-size:13px;color:#664a16}
+.list{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px}.list:last-child{border:0}.empty{text-align:center;padding:28px;color:var(--muted)}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media(max-width:750px){.search{grid-template-columns:1fr 1fr}.search .wide{grid-column:1/-1}.grid{grid-template-columns:1fr 1fr}}
+@media(max-width:500px){.grid,.two{grid-template-columns:1fr}.brand{font-size:21px}.photo{height:135px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top"><div><div class="brand">Room<span>Sathi</span></div><div class="tag">कमरा • मकान • फ्लैट • PG • सोसाइटी गेस्ट रूम</div></div><div class="tag">जयपुर से शुरुआत</div></div>
+ <nav>
+  <button class="active" data-tab="home">कमरे खोजें</button>
+  <button data-tab="owner">मालिक के लिए</button>
+  <button data-tab="bookings">मेरी बुकिंग</button>
+ </nav>
+ <div class="hero"><h1>रहने की सही जगह, आसानी से खोजें</h1><p>एक दिन से लेकर महीने तक — अपनी जरूरत और बजट के अनुसार जगह चुनें।</p></div>
+</header>
+<main>
+<section id="home">
+ <div class="panel">
+  <div class="search">
+   <div class="field wide"><label>शहर / इलाका</label><input id="searchCity" value="जयपुर" placeholder="जैसे मानसरोवर, जयपुर"></div>
+   <div class="field"><label>जगह का प्रकार</label><select id="searchType"><option value="">सभी</option><option>कमरा</option><option>फ्लैट</option><option>पूरा मकान</option><option>PG</option><option>सोसाइटी गेस्ट रूम</option></select></div>
+   <div class="field"><label>अधिकतम किराया / दिन</label><select id="maxPrice"><option value="999999">कोई सीमा नहीं</option><option value="500">₹500</option><option value="1000">₹1,000</option><option value="1500">₹1,500</option><option value="2500">₹2,500</option></select></div>
+  </div>
+  <button class="primary" style="margin-top:12px;width:100%" onclick="renderRooms()">जगह खोजें</button>
+ </div>
+ <h2>उपलब्ध जगहें</h2><div class="grid" id="roomGrid"></div>
+</section>
+<section id="owner" class="hidden">
+ <div class="panel">
+  <h2>अपनी जगह किराए पर दें</h2><p class="muted">मालिक अपनी जगह की जानकारी भरकर लिस्टिंग बना सकता है। यह डेमो आपके इसी डिवाइस में जानकारी सेव करता है।</p>
+  <form id="ownerForm">
+   <div class="two">
+    <div class="field"><label>मालिक का नाम</label><input required id="ownerName" placeholder="पूरा नाम"></div>
+    <div class="field"><label>मोबाइल नंबर</label><input required id="ownerPhone" inputmode="numeric" pattern="[0-9]{10}" placeholder="10 अंकों का नंबर"></div>
+    <div class="field"><label>जगह का नाम</label><input required id="roomName" placeholder="जैसे साफ-सुथरा डबल बेड रूम"></div>
+    <div class="field"><label>जगह का प्रकार</label><select id="roomType"><option>कमरा</option><option>फ्लैट</option><option>पूरा मकान</option><option>PG</option><option>सोसाइटी गेस्ट रूम</option></select></div>
+    <div class="field"><label>इलाका / शहर</label><input required id="roomCity" value="जयपुर" placeholder="इलाका, शहर"></div>
+    <div class="field"><label>किराया (₹ प्रति दिन)</label><input required id="roomPrice" type="number" min="1" placeholder="जैसे 700"></div>
+    <div class="field"><label>कितने लोग रह सकते हैं?</label><input id="roomGuests" type="number" min="1" value="2"></div>
+    <div class="field"><label>उपलब्धता</label><select id="roomAvailability"><option>तुरंत उपलब्ध</option><option>तारीख पूछकर</option></select></div>
+   </div>
+   <div class="field" style="margin-top:12px"><label>सुविधाएं और विवरण</label><textarea id="roomDesc" rows="3" placeholder="AC, Wi-Fi, पार्किंग, बाथरूम आदि"></textarea></div>
+   <button class="primary" style="margin-top:14px;width:100%">मेरी जगह लिस्ट करें</button>
+  </form>
+ </div>
+ <div class="notice">ध्यान दें: वास्तविक ऐप में लिस्टिंग प्रकाशित करने से पहले मालिक की पहचान, संपत्ति/अधिकृत अनुमति और सोसाइटी के नियमों की जांच जरूरी होगी।</div>
+</section>
+<section id="bookings" class="hidden">
+ <div class="panel"><h2>मेरी बुकिंग</h2><div id="bookingList" class="empty">अभी कोई बुकिंग नहीं है। कमरे खोजकर बुकिंग का डेमो करें।</div></div>
+</section>
+<footer>RoomSathi • शुरुआती डेमो संस्करण • अभी भुगतान या वास्तविक बुकिंग सक्रिय नहीं है</footer>
+</main>
+<script>
+const seed=[
+{id:1,name:"आरामदायक डबल बेड रूम",type:"कमरा",city:"मानसरोवर, जयपुर",price:650,guests:2,desc:"अटैच बाथरूम, पंखा, साफ-सुथरा कमरा",owner:"डेमो मालिक",icon:"🛏️"},
+{id:2,name:"फैमिली 1BHK फ्लैट",type:"फ्लैट",city:"जगतपुरा, जयपुर",price:1200,guests:4,desc:"किचन, फर्नीचर और पार्किंग",owner:"डेमो मालिक",icon:"🏠"},
+{id:3,name:"सोसाइटी गेस्ट रूम",type:"सोसाइटी गेस्ट रूम",city:"वैशाली नगर, जयपुर",price:900,guests:3,desc:"सोसाइटी परिसर में गेस्ट रूम; अनुमति लागू",owner:"सोसाइटी प्रबंधन (डेमो)",icon:"🏢"},
+{id:4,name:"स्टूडेंट PG रूम",type:"PG",city:"मालवीय नगर, जयपुर",price:450,guests:1,desc:"Wi-Fi और साझा किचन",owner:"डेमो मालिक",icon:"🧳"}
+];
+let rooms=JSON.parse(localStorage.getItem("rs_rooms")||"null")||seed;
+let bookings=JSON.parse(localStorage.getItem("rs_bookings")||"[]");
+function save(){localStorage.setItem("rs_rooms",JSON.stringify(rooms));localStorage.setItem("rs_bookings",JSON.stringify(bookings))}
+function renderRooms(){
+ const city=document.getElementById("searchCity").value.toLowerCase(),type=document.getElementById("searchType").value,max=+document.getElementById("maxPrice").value;
+ const filtered=rooms.filter(r=>(!city||r.city.toLowerCase().includes(city)||city.includes("जयपुर"))&&(!type||r.type===type)&&r.price<=max);
+ const grid=document.getElementById("roomGrid");
+ grid.innerHTML=filtered.length?filtered.map(r=>`<article class="room"><div class="photo">${r.icon||"🏡"}</div><div class="roombody"><h3>${esc(r.name)}</h3><div class="muted">📍 ${esc(r.city)}</div><div class="price">₹${r.price.toLocaleString("en-IN")} <small>/ दिन से</small></div><span class="pill">${esc(r.type)}</span><span class="pill">${r.guests} लोग</span><p class="muted">${esc(r.desc||"विवरण उपलब्ध नहीं")}</p><div class="actions"><button class="primary" onclick="book(${r.id})">बुकिंग करें</button><button class="secondary" onclick="details(${r.id})">विवरण</button></div></div></article>`).join(""):'<div class="empty">इस खोज में कोई जगह नहीं मिली। फिल्टर बदलकर देखें।</div>';
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function book(id){
+ const r=rooms.find(x=>x.id===id);const date=prompt("चेक-इन तारीख लिखें (जैसे 05-12-2026):");if(!date)return;
+ const days=Number(prompt("कितने दिन के लिए?","1"));if(!days||days<1||!Number.isFinite(days))return alert("दिनों की संख्या सही लिखें।");
+ const guest=prompt("बुकिंग करने वाले का नाम:");if(!guest)return;
+ const b={id:Date.now(),room:r.name,city:r.city,date,days,guest,total:r.price*days,status:"डेमो अनुरोध"};
+ bookings.unshift(b);save();renderBookings();alert("डेमो बुकिंग दर्ज हो गई। यह अभी मालिक को नहीं भेजी गई है और भुगतान नहीं हुआ है।");
+}
+function details(id){const r=rooms.find(x=>x.id===id);alert(`${r.name}\n${r.city}\n₹${r.price} प्रति दिन\n${r.guests} लोग तक\n${r.desc||""}\nमालिक: ${r.owner||"लिस्टिंग मालिक"}`)}
+function renderBookings(){const el=document.getElementById("bookingList");el.className=bookings.length?"":"empty";el.innerHTML=bookings.length?bookings.map(b=>`<div class="list"><div><b>${esc(b.room)}</b><div class="muted">${esc(b.city)} • ${esc(b.date)} • ${b.days} दिन • ${esc(b.guest)}</div><span class="pill">${b.status}</span></div><b>₹${b.total.toLocaleString("en-IN")}</b></div>`).join(""):"अभी कोई बुकिंग नहीं है। कमरे खोजकर बुकिंग का डेमो करें।"}
+document.getElementById("ownerForm").addEventListener("submit",e=>{
+ e.preventDefault();const r={id:Date.now(),name:roomName.value.trim(),type:roomType.value,city:roomCity.value.trim(),price:+roomPrice.value,guests:+roomGuests.value,desc:roomDesc.value.trim(),owner:ownerName.value.trim(),phone:ownerPhone.value,icon:"🏡"};
+ rooms.unshift(r);save();e.target.reset();roomCity.value="जयपुर";roomGuests.value=2;alert("आपकी जगह इस डेमो में लिस्ट हो गई है।");showTab("home");renderRooms();
+});
+function showTab(tab){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(tab).classList.remove("hidden");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));if(tab==="bookings")renderBookings()}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>showTab(b.dataset.tab)));
+renderRooms();renderBookings();
+</script>
+<script>if("serviceWorker" in navigator){navigator.serviceWorker.register("/sw.js").catch(()=>{});}</script>
+</body></html>
